@@ -76,7 +76,7 @@ jobs:
           echo "version=$VERSION" >> $GITHUB_OUTPUT
 
       - name: Build
-        uses: ./.github/workflows/build/${{ matrix.service }}.yml
+        uses: ./.github/workflows/${{ matrix.service }}.yml
         with:
           version: ${{ steps.version.outputs.version }}
 
