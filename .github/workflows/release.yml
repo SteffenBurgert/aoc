@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches:
-      - aoc-infra
+      - aoc-infra # todo remove after test
 
 jobs:
   changes:
