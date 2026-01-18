@@ -38,7 +38,14 @@ jobs:
           services=()
           [[ "${{ steps.filter.outputs.frontend }}" == "true" ]] && services+=("\"frontend\"")
           [[ "${{ steps.filter.outputs.backend }}" == "true" ]] && services+=("\"backend\"")
-          echo "matrix=[${services[*]}]" >> $GITHUB_OUTPUT
+
+          if [ ${#services[@]} -eq 0 ]; then
+            echo "matrix=[]" >> $GITHUB_OUTPUT
+          else
+            json_matrix=$(printf "%s," "${services[@]}")
+            json_matrix="[${json_matrix%,}]"
+            echo "matrix=$json_matrix" >> $GITHUB_OUTPUT
+          fi
 
   release:
     runs-on: ubuntu-latest
