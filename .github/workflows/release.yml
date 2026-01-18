@@ -24,10 +24,12 @@ jobs:
           filters: |
             frontend:
               - 'frontend/**'
-              - '.github/workflows/release'
+              - '.github/workflows/release.yml'
+              - '.github/workflows/actions/frontend.yml'
             backend:
               - 'backend/**'
-              - '.github/workflows/release'
+              - '.github/workflows/release.yml'
+              - '.github/workflows/actions/backend.yml'
 
       - name: Build matrix
         id: set-matrix
