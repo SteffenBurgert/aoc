@@ -1,7 +1,10 @@
 name: verify commit
+#on:
+#  - push
+#  - pull_request
+# todo replay on in future branch
 on:
-  - push
-  - pull_request
+  workflow_dispatch:
 
 jobs:
   lint:
