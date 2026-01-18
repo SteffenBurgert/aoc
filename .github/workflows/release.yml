@@ -89,13 +89,13 @@ jobs:
 
       - name: "Build: Backend"
         if: matrix.service == 'backend'
-        uses: ./.github/actions/backend.yml
+        uses: ./.github/actions/backend/action.yml
         with:
           version: ${{ steps.version.outputs.version }}
 
       - name: "Build: Frontend"
         if: matrix.service == 'frontend'
-        uses: ./.github/actions/frontend.yml
+        uses: ./.github/actions/frontend/action.yml
         with:
           version: ${{ steps.version.outputs.version }}
 
