@@ -6,12 +6,22 @@ on:
       - main
 
 jobs:
-  backend:
-    uses: ./.github/workflows/backend.yml
-    with:
-      version: "temp-version"
+  verify-matrix:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        service: [backend, frontend]
+    steps:
+      - uses: actions/checkout@v4
 
-  frontend:
-    uses: ./.github/workflows/frontend.yml
-    with:
-      version: "temp-version"
+      - name: Build Backend
+        if: matrix.service == 'backend'
+        uses: ./.github/actions/backend.yml
+        with:
+          version: "verify-build"
+
+      - name: Build Frontend
+        if: matrix.service == 'frontend'
+        uses: ./.github/actions/frontend.yml
+        with:
+          version: "verify-build"

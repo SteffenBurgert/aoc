@@ -78,8 +78,15 @@ jobs:
           
           echo "version=$VERSION" >> $GITHUB_OUTPUT
 
-      - name: Build
-        uses: ./.github/workflows/${{ matrix.service }}.yml
+      - name: "Build: Backend"
+        if: matrix.service == 'backend'
+        uses: ./.github/actions/backend.yml
+        with:
+          version: ${{ steps.version.outputs.version }}
+
+      - name: "Build: Frontend"
+        if: matrix.service == 'frontend'
+        uses: ./.github/actions/frontend.yml
         with:
           version: ${{ steps.version.outputs.version }}
 
