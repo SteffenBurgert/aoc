@@ -7,8 +7,7 @@ jobs:
   changes:
     runs-on: ubuntu-latest
     outputs:
-      frontend: ${{ steps.filter.outputs.frontend }}
-      backend: ${{ steps.filter.outputs.backend }}
+      matrix: ${{ steps.set-matrix.outputs.matrix }}
 
     steps:
       - uses: actions/checkout@v4
@@ -22,36 +21,29 @@ jobs:
           filters: |
             frontend:
               - 'frontend/**'
-              - '.github/workflows/release.yml'
-              - '.github/workflows/version.yml'
-              - '.github/workflows/frontend.yml'
-              - '.github/workflows/build-frontend.yml'
-              - '.github/workflows/publish.yml'
+              - '.github/workflows/release'
             backend:
               - 'backend/**'
-              - '.github/workflows/release.yml'
-              - '.github/workflows/version.yml'
-              - '.github/workflows/backend.yml'
-              - '.github/workflows/build-backend.yml'
-              - '.github/workflows/publish.yml'
+              - '.github/workflows/release'
 
-  release-backend:
-    needs:
-      - changes
-    if: needs.changes.outputs.backend == 'true'
+      - name: Build matrix
+        id: set-matrix
+        shell: bash
+        run: |
+          services=()
+          [[ "${{ steps.filter.outputs.frontend }}" == "true" ]] && services+=("\"frontend\"")
+          [[ "${{ steps.filter.outputs.backend }}" == "true" ]] && services+=("\"backend\"")
+          echo "matrix=[${services[*]}]" >> $GITHUB_OUTPUT
 
-    permissions:
-      contents: write
-      packages: write
-      attestations: write
-      id-token: write
+  release:
+    runs-on: ubuntu-latest
+    needs: changes
 
-    uses: ./.github/workflows/backend.yml
+    if: needs.changes.outputs.matrix != '[]'
 
-  release-frontend:
-    needs:
-      - changes
-    if: needs.changes.outputs.frontend == 'true'
+    strategy:
+      matrix:
+        service: ${{ fromJSON(needs.changes.outputs.matrix) }}
 
     permissions:
       contents: write
@@ -59,4 +51,40 @@ jobs:
       attestations: write
       id-token: write
 
-    uses: ./.github/workflows/frontend.yml
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Version
+        id: tag
+        uses: mathieudutour/github-tag-action@v6.2
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          tag_prefix: ${{ matrix.service }}-v
+          fetch_all_tags: true
+          dry_run: true
+          append_to_pre_release_tag: "SNAPSHOT-${{ github.ref_name }}"
+          release_branches: main
+
+      - name: Version
+        id: version
+        run: |
+          RAW="${{ steps.tag.outputs.new_version }}"
+          [[ "${{ github.ref_name }}" != "main" ]] && VERSION=$(echo "$RAW" | sed 's/\.[0-9]\+$//') || VERSION="$RAW"
+          
+          echo "version=$VERSION" >> $GITHUB_OUTPUT
+
+      - name: Build
+        uses: ./.github/workflows/build/${{ matrix.service }}.yml
+        with:
+          version: ${{ steps.version.outputs.version }}
+
+      - name: Publish
+        uses: ./.github/workflows/publish.yml
+        with:
+          version: ${{ steps.version.outputs.version }}
+          artifact-name: ${{ matrix.service == 'backend' && 'backend-jar' || 'frontend-dist' }}
+          artifact-path: ${{ matrix.service == 'backend' && 'backend/build/libs/' || 'frontend/dist/' }}
+          image-name: ${{ matrix.service }}
+          docker-context: ./${{ matrix.service }}

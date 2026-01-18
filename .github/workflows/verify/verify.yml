@@ -7,11 +7,11 @@ on:
 
 jobs:
   backend:
-    uses: ./.github/workflows/build-backend.yml
+    uses: ./.github/workflows/build/backend.yml
     with:
       version: "temp-version"
 
   frontend:
-    uses: ./.github/workflows/build-frontend.yml
+    uses: ./.github/workflows/build/frontend.yml
     with:
       version: "temp-version"

@@ -1,5 +1,7 @@
 name: verify commit
-#on: [push, pull_request] enable in new branch
+on:
+  - push
+  - pull_request
 
 jobs:
   lint:
