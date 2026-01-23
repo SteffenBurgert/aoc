@@ -1,0 +1,18 @@
+module.exports = {
+  branches: [
+    "main",
+    {
+      name: process.env.GITHUB_REF_NAME,
+      prerelease: `SNAPSHOT-${process.env.GITHUB_REF_NAME?.replace(/[^a-zA-Z0-9]/g, '')}`
+    }
+  ],
+  tagFormat: `backend-v\${version}`,
+  plugins: [
+    "@semantic-release/commit-analyzer",
+    "@semantic-release/release-notes-generator",
+    ["@semantic-release/exec", {
+      "prepareCmd": "echo \"NEW_VERSION=${nextRelease.version}\" >> $GITHUB_ENV"
+    }],
+    "@semantic-release/github"
+  ]
+};
