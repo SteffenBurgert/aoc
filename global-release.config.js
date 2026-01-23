@@ -1,3 +1,5 @@
+const serviceName = process.env.SERVICE_NAME || 'service';
+
 module.exports = {
   branches: [
     "main",
@@ -6,12 +8,12 @@ module.exports = {
       prerelease: `SNAPSHOT-${process.env.GITHUB_REF_NAME?.replace(/[^a-zA-Z0-9]/g, '')}`
     }
   ],
-  tagFormat: `frontend-v\${version}`,
+  tagFormat: `${serviceName}-v\${version}`,
   plugins: [
     "@semantic-release/commit-analyzer",
     "@semantic-release/release-notes-generator",
     ["@semantic-release/exec", {
-      "prepareCmd": "echo \"NEW_VERSION=${nextRelease.version}\" >> $GITHUB_ENV"
+      "prepareCmd": "echo \"NEW_VERSION=\${nextRelease.version}\" >> $GITHUB_ENV"
     }],
     "@semantic-release/github"
   ]

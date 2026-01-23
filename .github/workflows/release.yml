@@ -50,17 +50,13 @@ jobs:
   release:
     runs-on: ubuntu-latest
     needs: changes
-
     if: needs.changes.outputs.matrix != '[]'
-
     strategy:
       matrix:
         service: ${{ fromJSON(needs.changes.outputs.matrix) }}
-
     permissions:
       contents: write
       packages: write
-      attestations: write
       id-token: write
 
     steps:
@@ -80,22 +76,31 @@ jobs:
         id: semantic
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SERVICE_NAME: ${{ matrix.service }}
         run: |
           cd ${{ matrix.service }}
           npm install --save-dev semantic-release @semantic-release/exec @semantic-release/commit-analyzer @semantic-release/release-notes-generator @semantic-release/github
-          npx semantic-release
+          npx semantic-release --extends ../global-release.config.js
+
+      - name: Check and Display Version
+        run: |
+          if [ -z "${{ env.NEW_VERSION }}" ]; then
+            echo "No new version to release. Skipping further steps."
+            exit 0
+          fi
+          echo "New Version: ${{ env.NEW_VERSION }}"
 
       - name: "Build: Backend"
-        if: matrix.service == 'backend'
+        if: matrix.service == 'backend' && env.NEW_VERSION != ''
         uses: ./.github/actions/backend
         with:
-          version: ${{ steps.version.outputs.version }}
+          version: ${{ env.NEW_VERSION }}
 
       - name: "Build: Frontend"
-        if: matrix.service == 'frontend'
+        if: matrix.service == 'frontend' && env.NEW_VERSION != ''
         uses: ./.github/actions/frontend
         with:
-          version: ${{ steps.version.outputs.version }}
+          version: ${{ env.NEW_VERSION }}
 
       - name: 'Push Docker: Normalize owner'
         run: |
@@ -115,12 +120,13 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: 'Push Docker: Build and push'
+        if: env.NEW_VERSION != ''
         uses: docker/build-push-action@v5
         with:
           context: ./${{ matrix.service }}
           file: ./${{ matrix.service }}/Dockerfile
           push: true
-          tags: ghcr.io/${{ env.ACTOR }}/${{ matrix.service }}:${{ steps.version.outputs.version }}
+          tags: ghcr.io/${{ env.ACTOR }}/${{ matrix.service }}:${{ env.NEW_VERSION }}
 
       - name: Create Git tag & Release
         if: github.ref_name == 'main'
