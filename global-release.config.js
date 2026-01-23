@@ -13,7 +13,7 @@ module.exports = {
     ["@semantic-release/commit-analyzer", {
       "preset": "angular",
       "releaseRules": [
-        { "fallbackTag": "patch" }
+        { "message": "**", "release": "patch" }
       ]
     }],
     "@semantic-release/release-notes-generator",
