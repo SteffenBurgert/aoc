@@ -10,7 +10,12 @@ module.exports = {
   ],
   tagFormat: `${serviceName}-v\${version}`,
   plugins: [
-    "@semantic-release/commit-analyzer",
+    ["@semantic-release/commit-analyzer", {
+      "preset": "angular",
+      "releaseRules": [
+        { "fallbackTag": "patch" }
+      ]
+    }],
     "@semantic-release/release-notes-generator",
     ["@semantic-release/exec", {
       "prepareCmd": "echo \"NEW_VERSION=\${nextRelease.version}\" >> $GITHUB_ENV"
