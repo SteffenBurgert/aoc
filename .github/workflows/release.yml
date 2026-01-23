@@ -127,18 +127,3 @@ jobs:
           file: ./${{ matrix.service }}/Dockerfile
           push: true
           tags: ghcr.io/${{ env.ACTOR }}/${{ matrix.service }}:${{ env.NEW_VERSION }}
-
-      - name: Create Git tag & Release
-        if: github.ref_name == 'main'
-        run: |
-          TAG="${{ matrix.service }}-v${{ steps.version.outputs.version }}"
-          
-          if git rev-parse "$TAG" >/dev/null 2>&1; then
-            echo "Tag already exists"
-            exit 0
-          fi
-          
-          git tag "$TAG"
-          git push origin "$TAG"
-          
-          gh release create "$TAG" --generate-notes
