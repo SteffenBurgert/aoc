@@ -106,12 +106,6 @@ jobs:
         run: |
           echo "ACTOR=$(echo "${{ github.actor }}" | tr '[:upper:]' '[:lower:]')" >> $GITHUB_ENV
 
-      - name: 'Push Docker: Download artifacts'
-        uses: actions/download-artifact@v4
-        with:
-          name: ${{ matrix.service == 'backend' && 'backend-jar' || 'frontend-dist' }}
-          path: ${{ matrix.service == 'backend' && 'backend/build/libs/' || 'frontend/dist/' }}
-
       - name: 'Push Docker: Login to registry'
         uses: docker/login-action@v2
         with:
@@ -126,4 +120,5 @@ jobs:
           context: ./${{ matrix.service }}
           file: ./${{ matrix.service }}/Dockerfile
           push: true
-          tags: ghcr.io/${{ env.ACTOR }}/${{ matrix.service }}:${{ env.NEW_VERSION }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

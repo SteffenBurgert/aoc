@@ -22,3 +22,4 @@ runs:
       with:
         name: backend-jar
         path: backend/build/libs/*.jar
+        retention-days: 1
