@@ -102,11 +102,8 @@ jobs:
         with:
           version: ${{ env.NEW_VERSION }}
 
-      - name: 'Push Docker: Normalize owner'
-        run: |
-          echo "ACTOR=$(echo "${{ github.actor }}" | tr '[:upper:]' '[:lower:]')" >> $GITHUB_ENV
-
       - name: 'Push Docker: Login to registry'
+        if: env.NEW_VERSION != ''
         uses: docker/login-action@v2
         with:
           registry: ghcr.io
