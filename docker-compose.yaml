@@ -1,0 +1,35 @@
+services:
+  nginx:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      target: nginx
+    ports:
+      - "80:80"
+    depends_on:
+      - frontend-ssr
+      - backend
+    restart: always
+
+  frontend-ssr:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      target: ssr
+    expose:
+      - "4000"
+    environment:
+      - NODE_ENV=production
+    restart: always
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    expose:
+      - "8080"
+    restart: always
+
+networks:
+  default:
+    name: aoc

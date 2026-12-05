@@ -8,8 +8,8 @@ import {
 } from '../environment.interface';
 
 export const environment: Environment = {
-  production: false,
-  baseUrl: 'http://localhost:8080/',
+  production: true,
+  baseUrl: '/backend/',
   aocUrl: aocUrl,
   githubUrl: githubUrl,
   rawGithubUrl: rawGithubUrl,
