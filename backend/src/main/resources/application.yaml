@@ -7,4 +7,4 @@ spring:
 
 aoc:
   configuration:
-    enable-swagger: true
+    enable-swagger: false

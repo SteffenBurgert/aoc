@@ -1,0 +1,27 @@
+name: verify
+
+on:
+  push:
+    branches-ignore:
+      - main
+
+jobs:
+  verify-matrix:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        service: [backend, frontend]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build Backend
+        if: matrix.service == 'backend'
+        uses: ./.github/actions/backend
+        with:
+          version: "verify-build"
+
+      - name: Build Frontend
+        if: matrix.service == 'frontend'
+        uses: ./.github/actions/frontend
+        with:
+          version: "verify-build"
