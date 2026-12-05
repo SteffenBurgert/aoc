@@ -14,19 +14,19 @@ class Day1() : Day {
 
     override fun part1(lines: List<String>): Long {
         var result = 1L
-        sortedMap(lines).takeLast(3).forEach { result *= it.first }
+        sortedList(lines).takeLast(3).forEach { result *= it.first }
 
         return result
     }
 
     override fun part2(lines: List<String>): Long {
         var result = 1L
-        sortedMap(lines).take(3).forEach { result *= it.first }
+        sortedList(lines).take(3).forEach { result *= it.first }
 
         return result
     }
 
-    private fun sortedMap(lines: List<String>): List<Pair<Int, Int>> {
+    private fun sortedList(lines: List<String>): List<Pair<Int, Int>> {
         val map = mutableMapOf<Int, Int>()
 
         lines.forEach { line ->
